@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Gym & Weight Tracker</title>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#070b14">
+    <!-- Local Chart.js Script -->
+    <script src="./chart.umd.min.js"></script>
+    <link rel="stylesheet" href="./src/css/styles.css">
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div class="container">
+    <header>
+        <h1>GYM TRACKER</h1>
+    </header>
+
+    <!-- Navigation Tabs / Bottom Bar -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="workout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M3 10h2v4H3zM19 10h2v4h-2zM2 12h20"/></svg>
+            <span>Workouts</span>
+        </button>
+        <button class="tab-btn" data-tab="weight">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 9h18M3 15h18"/></svg>
+            <span>Weight</span>
+        </button>
+        <button class="tab-btn" data-tab="progress">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            <span>Progress</span>
+        </button>
+        <button class="tab-btn" data-tab="data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Backup</span>
+        </button>
+    </div>
+
+    <!-- Workout Section -->
+    <section id="workout-section" class="card">
+        <h2>Log Workout</h2>
+        <form id="workout-form">
+            <div class="form-group">
+                <label>Exercise Name</label>
+                <input type="text" id="exercise" placeholder="e.g. Bench Press" list="exercise-suggestions" required autocomplete="off">
+                <datalist id="exercise-suggestions"></datalist>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label>Weight (kg)</label>
+                    <input type="number" id="w-weight" step="0.5" inputmode="decimal" placeholder="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Reps</label>
+                    <input type="number" id="w-reps" inputmode="numeric" placeholder="0" required>
+                </div>
+            </div>
+            <button type="submit" class="btn-primary" style="margin-top: 0.25rem;">Add Workout Log</button>
+        </form>
+
+        <h2 style="margin-top: 2rem;">Recent Workouts</h2>
+        <ul id="workout-list" class="history-list"></ul>
+    </section>
+
+    <!-- Weight Section -->
+    <section id="weight-section" class="card hidden">
+        <h2>Log Body Weight</h2>
+        <form id="weight-form">
+            <div class="form-group">
+                <label>Weight (kg)</label>
+                <input type="number" id="body-weight" step="0.1" inputmode="decimal" placeholder="0.0" required>
+            </div>
+            <button type="submit" class="btn-primary" style="margin-top: 0.25rem;">Log Weight</button>
+        </form>
+
+        <h2 style="margin-top: 2rem;">Weight History</h2>
+        <ul id="weight-list" class="history-list"></ul>
+    </section>
+
+    <!-- Progress Section -->
+    <section id="progress-section" class="card hidden">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span id="stat-current-weight" class="stat-val">--</span>
+                <span class="stat-label">Current Weight</span>
+            </div>
+            <div class="stat-card">
+                <span id="stat-workout-count" class="stat-val">0</span>
+                <span class="stat-label">Total Workouts</span>
+            </div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span id="stat-best-1rm" class="stat-val">--</span>
+                <span class="stat-label">Best Est. 1RM</span>
+            </div>
+            <div class="stat-card">
+                <span id="stat-total-volume" class="stat-val">--</span>
+                <span class="stat-label">Total Volume</span>
+            </div>
+        </div>
+
+        <h2>Weight Progress</h2>
+        <div class="chart-container" id="weight-chart-container">
+            <canvas id="weightChart"></canvas>
+            <div id="weight-chart-message" class="chart-message hidden">No body weight history logged yet.</div>
+        </div>
+
+        <h2 style="margin-top: 2rem;">Exercise Progress (Est. 1RM)</h2>
+        <select id="exercise-select" style="width: 100%; margin-bottom: 1rem;">
+            <option value="">Select an exercise</option>
+        </select>
+        <div class="chart-container" id="workout-chart-container">
+            <canvas id="workoutChart"></canvas>
+            <div id="workout-chart-message" class="chart-message">Select an exercise above to view Est. 1RM progress.</div>
+        </div>
+        <div id="session-breakdown-container" class="hidden" style="margin-top: 1.5rem;">
+            <h2 style="font-size: 1.1rem; margin-bottom: 0.75rem;">Session Progression History</h2>
+            <ul id="session-breakdown-list" class="history-list"></ul>
+        </div>
+    </section>
+
+    <!-- Data Backup Section -->
+    <section id="data-section" class="card hidden">
+        <h2>Data Management & Backup</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">
+            Export your workouts and body weight history to a JSON file, or restore from a previous backup file. All data is securely stored locally on your device.
+        </p>
+        <div class="btn-group" style="margin-bottom: 1rem;">
+            <button type="button" class="btn-primary" id="export-json-btn">Export JSON Backup</button>
+            <label for="import-file" class="btn-secondary" style="text-align: center; cursor: pointer; display: flex; align-items: center; justify-content: center;">Import JSON Backup</label>
+            <input type="file" id="import-file" accept=".json" style="display: none;">
+        </div>
+    </section>
+</div>
+
+<script type="module">
+    import { state } from './src/js/core/state.js';
+    import { switchTab } from './src/js/ui/tabs.js';
+    import { initWorkouts, renderLists, deleteItem, repeatWorkout } from './src/js/ui/workouts.js';
+    import { updateProgress } from './src/js/ui/progress.js';
+    import { exportJSON, importJSON } from './src/js/ui/backup.js';
+
+    // Event listeners for tabs
+    document.querySelectorAll('.tabs').forEach(tabsContainer => {
+        tabsContainer.addEventListener('click', (e) => {
+            const btn = e.target.closest('.tab-btn');
+            if (btn) {
+                const tabName = btn.getAttribute('data-tab');
+                switchTab(tabName, btn);
+            }
+        });
+    });
+
+    // Event listener for exercise select in progress tab
+    const exerciseSelect = document.getElementById('exercise-select');
+    if (exerciseSelect) {
+        exerciseSelect.addEventListener('change', () => {
+            updateProgress();
+        });
+    }
+
+    // Event listener for export / import buttons
+    const exportBtn = document.getElementById('export-json-btn');
+    if (exportBtn) exportBtn.addEventListener('click', exportJSON);
+
+    const importFile = document.getElementById('import-file');
+    if (importFile) importFile.addEventListener('change', importJSON);
+
+    // Global event delegation for dynamically created buttons (Delete & Repeat)
+    document.addEventListener('click', (e) => {
+        const deleteBtn = e.target.closest('.delete-btn');
+        if (deleteBtn) {
+            const id = Number(deleteBtn.getAttribute('data-delete-id'));
+            const type = deleteBtn.getAttribute('data-delete-type');
+            if (id && type) {
+                deleteItem(id, type);
+            }
+        }
+
+        const repeatBtn = e.target.closest('.repeat-btn');
+        if (repeatBtn) {
+            const weight = parseFloat(repeatBtn.getAttribute('data-repeat-weight'));
+            const reps = parseInt(repeatBtn.getAttribute('data-repeat-reps'), 10);
+            const exercise = repeatBtn.getAttribute('data-repeat-exercise');
+            if (!isNaN(weight) && !isNaN(reps) && exercise) {
+                repeatWorkout(weight, reps, exercise);
+            }
+        }
+    });
+
+    // Subscribe state changes to re-render UI
+    state.subscribe(() => {
+        renderLists();
+        if (!document.getElementById('progress-section').classList.contains('hidden')) {
+            updateProgress();
+        }
+    });
+
+    // Initialize module features
+    initWorkouts();
+    renderLists();
+
+    // Register Service Worker for PWA / Offline usage
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('ServiceWorker registration successful:', reg))
+                .catch(err => console.log('ServiceWorker registration failed:', err));
+        });
+    }
+</script>
+
+</body>
+</html>

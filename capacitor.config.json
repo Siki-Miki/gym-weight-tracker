@@ -1,0 +1,6 @@
+{
+  "appId": "com.gymtracker.app",
+  "appName": "Gym & Weight Tracker",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}

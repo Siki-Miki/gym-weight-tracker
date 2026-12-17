@@ -1,0 +1,8 @@
+{
+  "name": "Gym & Weight Tracker",
+  "short_name": "GymTracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#3b82f6"
+}

@@ -1,0 +1,29 @@
+{
+  "name": "gym-tracker",
+  "version": "1.0.0",
+  "description": "Gym & Weight Tracker PWA and Android App",
+  "main": "index.html",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "cap:sync": "npx cap sync",
+    "cap:open:android": "npx cap open android"
+  },
+  "keywords": [
+    "gym",
+    "tracker",
+    "fitness",
+    "pwa",
+    "capacitor",
+    "android"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0"
+  }
+}
